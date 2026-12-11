@@ -14,6 +14,17 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    signingConfigs {
+        // AGP 9 new DSL：signingConfigs 是容器，内置 debug 用 getByName 取。
+        // 指向仓库里的固定 keystore，本地与 CI 签名一致（覆盖安装不丢数据）
+        getByName("debug") {
+            storeFile = rootProject.file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.hy.zhuiju4k"   // 独立包名：与本机已装的官方版共存，不覆盖其数据
