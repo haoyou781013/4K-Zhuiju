@@ -12,6 +12,7 @@ import '../core/layout.dart';
 import '../core/source/registry.dart';
 import '../theme.dart';
 import '../widgets/tv_focus.dart';
+import '../widgets/fade_page_route.dart';
 import 'detail_page.dart';
 import '../core/tokens.dart';
 
@@ -81,7 +82,7 @@ class HistoryPage extends StatelessWidget {
       // 以前只 push 一个裸的详情页，用户点「继续观看」还要再点一次
       // 那一集才能播 —— 那这个入口就没意义了。
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
+        FadePageRoute(
           builder: (_) => DetailPage(
             dramaId: r.dramaId,
             title: r.dramaName,

@@ -20,6 +20,7 @@ import '../core/source/registry.dart';
 import '../core/source_picker.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/fade_page_route.dart';
 import '../widgets/source_chip_bar.dart';
 import '../widgets/tv_focus.dart';
 import 'player_page.dart';
@@ -315,7 +316,7 @@ class _DetailPageState extends State<DetailPage> {
       setState(() => _switching = false);
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
+        FadePageRoute(
           builder: (_) => DetailPage(
             dramaId: picked.id,
             title: picked.name,
@@ -603,7 +604,7 @@ class _DetailPageState extends State<DetailPage> {
     // 传了只会让播放器尝试 seek 到一个不存在的时间点（直播窗口是
     // 滚动的，seek 到 120 秒前要么失败、要么把用户拉回时移）。
     final live = v.isLive;
-    await Navigator.of(context).push(MaterialPageRoute(
+    await Navigator.of(context).push(FadePageRoute(
       builder: (_) => PlayerPage(
         video: v,
         dramaName: d?.name ?? '',

@@ -34,9 +34,9 @@ jobs:
         working-directory: code/flutter_app
         run: flutter pub get
 
-      - name: Build debug APK (arm64)
+      - name: Build release APK (arm64)
         working-directory: code/flutter_app
-        run: flutter build apk --debug --target-platform android-arm64
+        run: flutter build apk --release --target-platform android-arm64
 
       - name: Show outputs
         working-directory: code/flutter_app
@@ -44,5 +44,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: zhuiju-apk
+          name: zhuiju-release
           path: code/flutter_app/build/app/outputs/flutter-apk/*.apk

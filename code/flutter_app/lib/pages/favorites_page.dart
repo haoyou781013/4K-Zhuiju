@@ -15,6 +15,7 @@ import '../core/favorites.dart';
 import '../core/layout.dart';
 import '../theme.dart';
 import '../widgets/tv_focus.dart';
+import '../widgets/fade_page_route.dart';
 import 'detail_page.dart';
 import '../core/tokens.dart';
 
@@ -84,7 +85,7 @@ class FavoritesPage extends StatelessWidget {
   Widget _card(
       BuildContext context, FavoriteItem f, bool tv, bool first) {
     final body = GestureDetector(
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(
+      onTap: () => Navigator.of(context).push(FadePageRoute(
         // 按收藏条目自己的来源打开：可能在收藏后切过源
         builder: (_) => DetailPage(
           dramaId: f.dramaId,
@@ -191,7 +192,7 @@ class FavoritesPage extends StatelessWidget {
     return TvFocus(
       autofocus: first,
       radius: 10,
-      onActivate: () => Navigator.of(context).push(MaterialPageRoute(
+      onActivate: () => Navigator.of(context).push(FadePageRoute(
         // 按收藏条目自己的来源打开：可能在收藏后切过源
         builder: (_) => DetailPage(
           dramaId: f.dramaId,

@@ -12,6 +12,7 @@ import '../core/source/data_source.dart';
 import '../core/source/registry.dart';
 import '../core/source/zhuiju_source.dart';
 import '../widgets/common.dart';
+import '../widgets/fade_page_route.dart';
 import '../widgets/feed_view.dart';
 import '../widgets/page_bar.dart';
 import '../widgets/search_source_rail.dart';
@@ -280,7 +281,7 @@ class _HomePageState extends State<HomePage>
   void _open(Drama d, [String heroTag = '']) {
     // 按条目自己的来源打开详情：用户可能刚切了源，但列表里这张卡
     // 还是旧源的结果，用「当前源」去查必然 404。
-    Navigator.of(context).push(MaterialPageRoute(
+    Navigator.of(context).push(FadePageRoute(
       builder: (_) => DetailPage(
         dramaId: d.id,
         title: d.name,
@@ -394,11 +395,22 @@ class _HomePageState extends State<HomePage>
         automaticallyImplyLeading: false,
         title: wide ? null : const Text('4K追剧'),
         toolbarHeight: wide ? 54 : null,
+        // 分类胶囊（聊天室 chip 风格）：选中为主色底、圆角 pill，
+        // 不再是 Material 默认下划线
         bottom: TabBar(
           controller: _tab,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
           dividerColor: Colors.transparent,
+          indicatorSize: TabBarIndicatorSize.tab,
+          indicator: BoxDecoration(
+            color: kAccent.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(R.pill),
+          ),
+          labelColor: kAccent,
+          unselectedLabelColor: context.palette.textDim,
+          labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          unselectedLabelStyle: const TextStyle(fontSize: 14),
           tabs: _cats.map((e) => Tab(text: e.name)).toList(),
         ),
         actions: [
@@ -408,7 +420,7 @@ class _HomePageState extends State<HomePage>
             icon: const Icon(Icons.search_rounded),
             tooltip: '搜索',
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SearchPage()),
+              FadePageRoute(builder: (_) => const SearchPage()),
             ),
           ),
           const SizedBox(width: 4),
@@ -575,7 +587,7 @@ class _HomePageState extends State<HomePage>
               icon: const Icon(Icons.search_rounded),
               tooltip: '搜索',
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SearchPage()),
+                FadePageRoute(builder: (_) => const SearchPage()),
               ),
             ),
           ),
@@ -1147,7 +1159,7 @@ class _SearchPageState extends State<SearchPage> {
                                     sourceLabel: _sourceLabel(srcId),
                                     onTap: () =>
                                         Navigator.of(context).push(
-                                            MaterialPageRoute(
+                                            FadePageRoute(
                                       builder: (_) => DetailPage(
                                         dramaId: d.id,
                                         title: d.name,

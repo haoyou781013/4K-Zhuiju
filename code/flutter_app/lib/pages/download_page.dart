@@ -9,6 +9,7 @@ import '../core/download.dart';
 import '../core/layout.dart';
 import '../theme.dart';
 import '../widgets/tv_focus.dart';
+import '../widgets/fade_page_route.dart';
 import 'local_player_page.dart';
 import '../core/tokens.dart';
 
@@ -393,7 +394,7 @@ class _DownloadPageState extends State<DownloadPage> {
   void _play(DownloadTask t) {
     final p = t.filePath;
     if (p == null || p.isEmpty) return;
-    Navigator.of(context).push(MaterialPageRoute(
+    Navigator.of(context).push(FadePageRoute(
       builder: (_) => LocalPlayerPage(
         filePath: p,
         title: t.title,

@@ -30,6 +30,9 @@ import 'core/tokens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // 图片内存缓存上限：默认 100MB。观影 App 一屏十几张海报，
+  // 收紧到 64MB 降低峰值内存（列表滚动仍复用缓存）。
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 64 << 20;
   // 日志中心必须最先装：它接管 `debugPrint`，装晚了启动阶段的日志
   // （代理探测、网络失败、插件拉取）就全丢了——而这些恰恰是
   // 「装完打不开」类问题唯一的线索。
@@ -252,6 +255,25 @@ class RootPage extends StatefulWidget {
 
 class _RootPageState extends State<RootPage> {
   int _index = 0;
+  late final PageController _pageController =
+      PageController(initialPage: _index);
+  final ValueNotifier<double> _pagePosition = ValueNotifier<double>(0);
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController.addListener(() {
+      final p = _pageController.page;
+      if (p != null && _pagePosition.value != p) _pagePosition.value = p;
+    });
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    _pagePosition.dispose();
+    super.dispose();
+  }
 
   static const _destinations = [
     (icon: Icons.home_outlined, selected: Icons.home_rounded, label: '首页'),
@@ -267,7 +289,14 @@ class _RootPageState extends State<RootPage> {
     (icon: Icons.person_outline_rounded, selected: Icons.person_rounded, label: '我的'),
   ];
 
-  void _select(int i) => setState(() => _index = i);
+  void _select(int i) {
+    if (i == _index && _pageController.hasClients) return;
+    setState(() => _index = i);
+    // 页面切换与底栏高亮同步：360ms / easeInOutCubic（与聊天室一致）
+    _pageController.animateToPage(i,
+        duration: const Duration(milliseconds: 360),
+        curve: Curves.easeInOutCubic);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -306,16 +335,11 @@ class _RootPageState extends State<RootPage> {
       );
     }
     return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: [
-          for (final (i, page)
-              in const [HomePage(), LivePage(), ProfilePage()].indexed)
-            ExcludeFocus(
-              excluding: i != _index,
-              child: TickerMode(enabled: i == _index, child: page),
-            ),
-        ],
+      // 手机用 PageView：左右滑动切页 + 底栏高亮块连续跟随（聊天室同款）
+      body: PageView(
+        controller: _pageController,
+        onPageChanged: (i) => setState(() => _index = i),
+        children: const [HomePage(), LivePage(), ProfilePage()],
       ),
       // 悬浮玻璃胶囊底栏（与 HY聊天室同款）；extendBody 让内容延伸到
       // 底栏下方，模糊后面的内容才看得出来
@@ -327,6 +351,7 @@ class _RootPageState extends State<RootPage> {
         ],
         selectedIndex: _index,
         onSelected: _select,
+        position: _pagePosition,
       ),
     );
   }

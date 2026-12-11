@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// 悬浮玻璃底栏（与 HY聊天室同款）：
@@ -15,11 +16,16 @@ class GlassBottomBar extends StatelessWidget {
     required this.tabs,
     required this.selectedIndex,
     required this.onSelected,
+    this.position,
   });
 
   final List<({String label, IconData icon, IconData active})> tabs;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+
+  /// 页面连续位置（PageView 滑动驱动）：提供时高亮块实时跟随，
+  /// 不提供时退回 AnimatedPositioned 点击动画。
+  final ValueListenable<double>? position;
 
   @override
   Widget build(BuildContext context) {
@@ -72,21 +78,31 @@ class GlassBottomBar extends StatelessWidget {
                             constraints.maxWidth / tabs.length;
                         return Stack(
                           children: [
-                            AnimatedPositioned(
-                              duration: const Duration(milliseconds: 280),
-                              curve: Curves.easeInOutCubic,
-                              left: itemWidth * selectedIndex,
-                              top: 0,
-                              bottom: 0,
-                              width: itemWidth,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: colors.secondaryContainer
-                                      .withValues(alpha: 0.78),
-                                  borderRadius: BorderRadius.circular(27),
-                                ),
+                            if (position != null)
+                              ValueListenableBuilder<double>(
+                                valueListenable: position!,
+                                builder: (context, pos, _) {
+                                  final clamped =
+                                      pos.clamp(0.0, (tabs.length - 1).toDouble());
+                                  return Positioned(
+                                    left: itemWidth * clamped,
+                                    top: 0,
+                                    bottom: 0,
+                                    width: itemWidth,
+                                    child: _highlight(colors),
+                                  );
+                                },
+                              )
+                            else
+                              AnimatedPositioned(
+                                duration: const Duration(milliseconds: 280),
+                                curve: Curves.easeInOutCubic,
+                                left: itemWidth * selectedIndex,
+                                top: 0,
+                                bottom: 0,
+                                width: itemWidth,
+                                child: _highlight(colors),
                               ),
-                            ),
                             Row(
                               children: [
                                 for (var i = 0; i < tabs.length; i++)
@@ -106,6 +122,13 @@ class GlassBottomBar extends StatelessWidget {
       ),
     );
   }
+
+  Widget _highlight(ColorScheme colors) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.secondaryContainer.withValues(alpha: 0.78),
+          borderRadius: BorderRadius.circular(27),
+        ),
+      );
 
   Widget _destination(BuildContext context, int index) {
     final colors = Theme.of(context).colorScheme;

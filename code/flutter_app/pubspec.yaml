@@ -69,6 +69,11 @@ dependencies:
 dependency_overrides:
   media_kit_libs_windows_video:
     path: packages/media_kit_libs_windows_video
+  # path_provider_android 2.3.x / shared_preferences_android 2.5.x
+  # 引入 jni 包（带 CMake native 构建），本地 arm64 工具链跑不了；
+  # 锁回不走 jni 的版本。
+  path_provider_android: 2.2.23
+  shared_preferences_android: 2.4.1
 
 dev_dependencies:
   flutter_test:

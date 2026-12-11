@@ -29,6 +29,7 @@ import '../core/source/live_tv_source.dart';
 import '../core/tokens.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/fade_page_route.dart';
 import '../widgets/tv_focus.dart';
 import 'player_page.dart';
 
@@ -162,6 +163,17 @@ class _LivePageState extends State<LivePage>
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
                 dividerColor: Colors.transparent,
+                // 分类胶囊（聊天室 chip 风格，与首页一致）
+                indicatorSize: TabBarIndicatorSize.tab,
+                indicator: BoxDecoration(
+                  color: kAccent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(R.pill),
+                ),
+                labelColor: kAccent,
+                unselectedLabelColor: context.palette.textDim,
+                labelStyle: const TextStyle(
+                    fontSize: 14, fontWeight: FontWeight.w600),
+                unselectedLabelStyle: const TextStyle(fontSize: 14),
                 tabs: [
                   for (final e in sections.entries)
                     Tab(text: '${e.key} ${e.value.length}'),
@@ -264,7 +276,7 @@ class _LivePageState extends State<LivePage>
       source: ch.section.isEmpty ? '直播' : ch.section,
       sourceCn: ch.section.isEmpty ? '直播' : ch.section,
     );
-    Navigator.of(context).push(MaterialPageRoute(
+    Navigator.of(context).push(FadePageRoute(
       builder: (_) => PlayerPage(
         video: shell,
         dramaName: ch.name,

@@ -26,6 +26,7 @@ import '../core/tv.dart';
 import '../core/version.dart';
 import '../theme.dart';
 import '../widgets/source_switcher.dart';
+import '../widgets/fade_page_route.dart';
 import '../widgets/tv_focus.dart';
 import 'detail_page.dart';
 import 'download_page.dart';
@@ -126,26 +127,19 @@ class ProfilePage extends StatelessWidget {
   // 不是 build，拿不到隐式的 context（写成 context.palette 会报
   // undefined_identifier）。
   Widget _header(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(R.panel),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [kAccent.withValues(alpha: 0.22), context.palette.card],
-        ),
-      ),
-      child: Row(
+    return Material(
+      color: context.palette.card,
+      borderRadius: BorderRadius.circular(R.panel),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Row(
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: kAccent.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(R.panel),
-            ),
-            child: const Icon(Icons.person_rounded, color: kAccent, size: 28),
+          // 聊天室设置页账号行同款：圆头像 + 主标题 + 副标题小字
+          CircleAvatar(
+            radius: 24,
+            backgroundColor: kAccent.withValues(alpha: 0.16),
+            child: const Icon(Icons.person_rounded, color: kAccent, size: 26),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -191,6 +185,7 @@ class ProfilePage extends StatelessWidget {
             ],
           ),
         ],
+      ),
       ),
     );
   }
@@ -245,7 +240,7 @@ class ProfilePage extends StatelessWidget {
                   subtitle: running > 0 ? '$running 进行中' : '${list.length} 个任务',
                   badge: running,
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const DownloadPage()),
+                    FadePageRoute(builder: (_) => const DownloadPage()),
                   ),
                 );
               },
@@ -261,7 +256,7 @@ class ProfilePage extends StatelessWidget {
                 title: '收藏',
                 subtitle: list.isEmpty ? '还没有收藏' : '${list.length} 部在追',
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const FavoritesPage()),
+                  FadePageRoute(builder: (_) => const FavoritesPage()),
                 ),
               ),
             ),
@@ -276,7 +271,7 @@ class ProfilePage extends StatelessWidget {
                 title: '最近观看',
                 subtitle: list.isEmpty ? '还没有记录' : '${list.length} 条记录',
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const HistoryPage()),
+                  FadePageRoute(builder: (_) => const HistoryPage()),
                 ),
               ),
             ),
@@ -386,7 +381,7 @@ class ProfilePage extends StatelessWidget {
                   padding: const EdgeInsets.only(right: 14),
                   child: InkWell(
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const HistoryPage()),
+                      FadePageRoute(builder: (_) => const HistoryPage()),
                     ),
                     borderRadius: BorderRadius.circular(R.card),
                     child: Row(
@@ -442,7 +437,7 @@ class ProfilePage extends StatelessWidget {
       child: InkWell(
         // 点一下就接着上次看，不再只是打开一个还得再点一次的详情页。
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
+          FadePageRoute(
             builder: (_) => DetailPage(
               dramaId: r.dramaId,
               title: r.dramaName,
@@ -605,7 +600,7 @@ class ProfilePage extends StatelessWidget {
               },
             ),
           ),
-          Divider(height: 1, color: context.palette.divider),
+          Container(height: 2, color: context.palette.bg),
           // 主题：跟随系统 / 深色 / 浅色
           ValueListenableBuilder<AppThemeMode>(
             valueListenable: ThemeSettings.instance.mode,
@@ -621,7 +616,7 @@ class ProfilePage extends StatelessWidget {
               onTap: () => _pickTheme(context),
             ),
           ),
-          Divider(height: 1, color: context.palette.divider),
+          Container(height: 2, color: context.palette.bg),
           // 遥控器模式：自动识别 / 开启 / 关闭
           //
           // 为什么需要手动开关：盒子固件五花八门，有的把 UI_MODE 报成
@@ -640,7 +635,7 @@ class ProfilePage extends StatelessWidget {
               onTap: () => _pickTvMode(context),
             ),
           ),
-          Divider(height: 1, color: context.palette.divider),
+          Container(height: 2, color: context.palette.bg),
           // 数据源切换：两个源的片库、线路、画质完全不同，
           // 有的片只有 A 源有、有的只有 B 源能播，用户需要自己挑。
           ValueListenableBuilder<DataSource>(
@@ -653,7 +648,7 @@ class ProfilePage extends StatelessWidget {
               onTap: () => _pickSource(context),
             ),
           ),
-          Divider(height: 1, color: context.palette.divider),
+          Container(height: 2, color: context.palette.bg),
           // 插件源刷新。
           //
           // 为什么需要这个手动入口：远端配置是 App 启动时后台拉的，
@@ -681,19 +676,19 @@ class ProfilePage extends StatelessWidget {
               onTap: () => _pickLinePref(context),
             ),
           ),
-          Divider(height: 1, color: context.palette.divider),
+          Container(height: 2, color: context.palette.bg),
           _settingRow(
             context,
             icon: Icons.delete_sweep_rounded,
             title: '清空观看记录',
             onTap: () => _confirmClearHistory(context),
           ),
-          Divider(height: 1, color: context.palette.divider),
+          Container(height: 2, color: context.palette.bg),
           // 缓存清理：封面图 + HLS 临时分片的占用，可一键释放。
           // 单独抽成 StatefulWidget，因为要异步扫描目录才知道占了多少，
           // 塞进这个 StatelessWidget 里没法在扫完后刷新那一行文字。
           const CacheSettingRow(),
-          Divider(height: 1, color: context.palette.divider),
+          Container(height: 2, color: context.palette.bg),
           // 诊断日志入口。
           //
           // 为什么放在设置里、而不是藏在「开发者选项」：2026-11-19 排查
@@ -709,10 +704,10 @@ class ProfilePage extends StatelessWidget {
             title: '诊断日志',
             trailing: '排查用',
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const LogPage()),
+              FadePageRoute<void>(builder: (_) => const LogPage()),
             ),
           ),
-          Divider(height: 1, color: context.palette.divider),
+          Container(height: 2, color: context.palette.bg),
           _settingRow(
             context,
             icon: Icons.info_outline_rounded,
@@ -736,6 +731,8 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
+  /// 设置行：与 HY聊天室设置页同款（图标主色 22 / 标题 15 / 尾部小字 11 /
+  /// 行内边距 12-10），不再用 ListTile 的默认间距。
   Widget _settingRow(
     BuildContext context, {
     required IconData icon,
@@ -743,24 +740,28 @@ class ProfilePage extends StatelessWidget {
     String? trailing,
     required VoidCallback onTap,
   }) {
-    return ListTile(
-      dense: true,
-      leading: Icon(icon, size: 20, color: context.palette.textDim),
-      title: Text(title, style: const TextStyle(fontSize: Ts.bodyLg)),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (trailing != null) ...[
-            Text(trailing,
-                style:
-                    TextStyle(fontSize: Ts.bodySm, color: context.palette.textDim)),
-            const SizedBox(width: 4),
-          ],
-          Icon(Icons.chevron_right_rounded,
-              size: 18, color: context.palette.textDim),
-        ],
-      ),
+    return InkWell(
       onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: Row(
+          children: [
+            Icon(icon, size: 22, color: kAccent),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(title, style: const TextStyle(fontSize: 15)),
+            ),
+            if (trailing != null) ...[
+              Text(trailing,
+                  style: TextStyle(
+                      fontSize: 11, color: context.palette.textDim)),
+              const SizedBox(width: 4),
+            ],
+            Icon(Icons.chevron_right_rounded,
+                size: 18, color: context.palette.textDim),
+          ],
+        ),
+      ),
     );
   }
 
@@ -1243,7 +1244,7 @@ class _PluginRefreshRowState extends State<PluginRefreshRow> {
           onTap: _onTap,
         ),
         // 分隔线跟着这一行走：整行不显示时不能留一条悬空的线
-        Divider(height: 1, color: context.palette.divider),
+        Container(height: 2, color: context.palette.bg),
       ],
     );
   }
