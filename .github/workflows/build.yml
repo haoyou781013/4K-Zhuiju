@@ -24,6 +24,12 @@ jobs:
           # Flutter 3.50 默认 NDK 28.x；装不上不影响，AGP 会报具体版本再补
           "$SDKMANAGER" --install "ndk;28.0.13004108" || true
 
+      - name: Restore fixed debug keystore
+        run: |
+          mkdir -p ~/.android
+          cp code/flutter_app/android/debug.keystore ~/.android/debug.keystore
+          chmod 600 ~/.android/debug.keystore
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.1'

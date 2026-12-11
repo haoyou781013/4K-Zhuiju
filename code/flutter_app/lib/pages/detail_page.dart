@@ -833,6 +833,7 @@ class _DetailPageState extends State<DetailPage> {
             style: TextStyle(
               fontSize: tv ? Ts.subtitle : Ts.bodyLg,
               fontWeight: FontWeight.w600,
+              color: kAccent,
             ),
           ),
           const SizedBox(width: 8),
@@ -1252,9 +1253,17 @@ class _DetailPageState extends State<DetailPage> {
   }
 
   Widget _info(DramaDetail d) {
+    // 聊天室同款：信息区收进一张 surfaceContainer 卡片（圆角 24），
+    // 不再是裸文字直接铺在渐变背景上
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-      child: Column(
+      child: Material(
+        color: context.palette.card,
+        borderRadius: BorderRadius.circular(R.panel),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
@@ -1289,6 +1298,8 @@ class _DetailPageState extends State<DetailPage> {
             ),
           ],
         ],
+      ),
+        ),
       ),
     );
   }
@@ -1424,7 +1435,8 @@ class _DetailPageState extends State<DetailPage> {
               Text('播放源',
                   style: TextStyle(
                       fontSize: tv ? Ts.subtitle : Ts.bodyLg,
-                      fontWeight: FontWeight.w600)),
+                      fontWeight: FontWeight.w600,
+                      color: kAccent)),
               const SizedBox(width: 6),
               Text(_probeSummary(names.length),
                   style: TextStyle(

@@ -12,6 +12,7 @@ import '../core/source/data_source.dart';
 import '../core/source/registry.dart';
 import '../core/source/zhuiju_source.dart';
 import '../widgets/common.dart';
+import '../widgets/glass_chip_bar.dart';
 import '../widgets/fade_page_route.dart';
 import '../widgets/feed_view.dart';
 import '../widgets/page_bar.dart';
@@ -395,36 +396,15 @@ class _HomePageState extends State<HomePage>
         automaticallyImplyLeading: false,
         title: wide ? null : const Text('4K追剧'),
         toolbarHeight: wide ? 54 : null,
-        // 分类胶囊（聊天室 chip 风格）：选中为主色底、圆角 pill，
-        // 不再是 Material 默认下划线
-        bottom: TabBar(
-          controller: _tab,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          dividerColor: Colors.transparent,
-          indicatorSize: TabBarIndicatorSize.tab,
-          indicator: BoxDecoration(
-            color: kAccent.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(R.pill),
+        // 顶部分类：与底栏同款玻璃胶囊（高亮块滑动、横向滚动）
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(54),
+          child: GlassChipBar(
+            items: _cats.map((e) => e.name).toList(),
+            selected: _tabIndex,
+            onSelected: (i) => _tab.animateTo(i),
           ),
-          labelColor: kAccent,
-          unselectedLabelColor: context.palette.textDim,
-          labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-          unselectedLabelStyle: const TextStyle(fontSize: 14),
-          tabs: _cats.map((e) => Tab(text: e.name)).toList(),
         ),
-        actions: [
-          // 数据源快速切换（用户 2026-11-13 要求：原来只能进设置页换，太深）
-          _sourceChip(context),
-          IconButton(
-            icon: const Icon(Icons.search_rounded),
-            tooltip: '搜索',
-            onPressed: () => Navigator.of(context).push(
-              FadePageRoute(builder: (_) => const SearchPage()),
-            ),
-          ),
-          const SizedBox(width: 4),
-        ],
       ),
       body: TabBarView(
         controller: _tab,
