@@ -1,0 +1,48 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install SDK / NDK / CMake
+        run: |
+          SDKMANAGER=$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f 2>/dev/null | head -1)
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools" "cmake;3.22.1"
+          # Flutter 3.50 默认 NDK 28.x；装不上不影响，AGP 会报具体版本再补
+          "$SDKMANAGER" --install "ndk;28.0.13004108" || true
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      - name: Flutter pub get
+        working-directory: code/flutter_app
+        run: flutter pub get
+
+      - name: Build debug APK (arm64)
+        working-directory: code/flutter_app
+        run: flutter build apk --debug --target-platform android-arm64
+
+      - name: Show outputs
+        working-directory: code/flutter_app
+        run: ls -la build/app/outputs/flutter-apk/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zhuiju-apk
+          path: code/flutter_app/build/app/outputs/flutter-apk/*.apk
